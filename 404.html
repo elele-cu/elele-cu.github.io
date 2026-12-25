@@ -160,6 +160,7 @@ function leerMenu(t){
       else if(k==="horario")n.horario=v;
       else if(k==="fecha")n.fecha=v;
       else if(k==="direccion")n.direccion=v;
+      else if(k==="ofertasdeldia")n.ofertas=v;
     }
   });
   if(!n.nombre||!n.productos.length)return null;
@@ -250,6 +251,7 @@ function totalCarrito(n){var t=0,c=0;carrito.forEach(function(l){t+=l.q*pu(l);c+
 function pNegocio(){
   var n=negActual();if(!n){vista={p:"inicio"};return pInicio()}
   var h=cab(n.nombre,"Precios del "+n.fecha+(n.horario?" · "+n.horario:""),true)+'<div class="cont">';
+  if(n.ofertas&&fechaNum(n.ofertas)&&fechaNum(n.ofertas)!==fechaNum(hoy()))h+='<div class="aviso">Estas eran las ofertas del '+esc(n.ofertas.replace(/\/\d{4}$/,""))+'. Pregunte por WhatsApp qué hay hoy.</div>';
   var ult=D.ultimo[clave(n.nombre)];
   if(ult&&!totalCarrito(n).c)h+='<button class="ba ancho" data-a="repetir" data-i="'+vista.i+'" style="margin:0 0 6px">↻ Repetir mi último pedido</button>';
   var cat="";

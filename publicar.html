@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Elelé · Publicar menú</title>
+<meta name="theme-color" content="#073064">
+<style>
+:root{--az:#073064;--az2:#2F7FC1;--am:#F2A900;--ce:#E8F1FA;--gr:#F3F5F8;--bo:#E3E8EF;--tx:#111827;--ap:#4B5563;--rj:#C62828;--vd:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gr);color:var(--tx);font-family:Roboto,"Segoe UI",Arial,sans-serif;font-size:16px}
+header{background:var(--az);color:#fff;padding:14px 18px;border-bottom:3px solid var(--am)}
+header b{color:var(--am)}
+main{max-width:520px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--bo);border-radius:12px;padding:16px;margin-bottom:12px}
+h1{font-size:20px;margin:0 0 6px;color:var(--az)}
+p{color:var(--ap);font-size:15px;line-height:1.4;margin:6px 0}
+.enlace{font-weight:700;word-break:break-all;text-align:center;font-size:18px;color:var(--az);margin:10px 0}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;border:0;margin-top:10px;background:var(--az);color:#fff}
+.btn.sec{background:#fff;color:var(--az);border:1px solid var(--az2)}
+.ok{color:var(--vd)}.mal{color:var(--rj)}
+.pie{text-align:center;font-size:13px;color:var(--ap);margin-top:18px}
+.det{font-size:13px;color:var(--ap);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>Elelé <b>Pedidos</b> · Publicar menú</header>
+<main><div class="card" id="c"><h1>Publicando...</h1><p>Un momento.</p></div>
+<div class="pie">Elelé, de los creadores de LLM Gestión · Soporte WhatsApp 5437 8958</div></main>
+<script>
+// Página que usa Elelé Pedidos cuando el teléfono no deja salir a internet a la app.
+// Los datos llegan en el fragmento (#d=...), que el navegador nunca manda a ningún servidor,
+// y se borran de la barra de direcciones en cuanto se leen.
+var API="https://elele-menus.liubaluis93.workers.dev/m/";
+var PAG="https://elele-cu.github.io/";
+var c=document.getElementById("c");
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]})}
+function b64dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
+function b64enc(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+var d=null;
+try{var h=location.hash||"";if(h.indexOf("#d=")===0)d=JSON.parse(b64dec(h.slice(3)));}catch(e){d=null}
+try{history.replaceState(null,"",location.pathname)}catch(e){}
+
+function volver(r){ // enlace para regresar a la app con el resultado (no pasa por ningún servidor)
+  var q=b64enc(JSON.stringify(r)), pkg=String(d.p||"cu.llmgestion.pedidos").replace(/[^a-z0-9.]/gi,"");
+  return {intent:"intent://publicado?r="+q+"#Intent;scheme="+pkg+";package="+pkg+";end", directo:pkg+"://publicado?r="+q};
+}
+function botonesVolver(r,texto){
+  var v=volver(r);
+  return '<a class="btn" href="'+esc(/Android/i.test(navigator.userAgent)?v.intent:v.directo)+'">'+esc(texto)+'</a>'+
+    '<p class="det" style="margin-top:8px">Si no se abre la app, ábrala usted. '+(r.ok?'Su menú ya quedó publicado.':'')+'</p>';
+}
+function pintar(cod,r,det){
+  var res={v:d.v,s:d.s,cod:cod};
+  if(cod===200&&r&&r.ok){
+    res.ok=true;if(r.token)res.k=r.token;
+    var u=PAG+d.s;
+    c.innerHTML='<h1 class="ok">Menú publicado</h1><p>Sus clientes ya ven el menú en:</p><div class="enlace">'+esc(u)+'</div>'+
+      botonesVolver(res,"Volver a Elelé Pedidos")+'<a class="btn sec" href="'+esc(u)+'">Ver la página</a>';
+    return;
+  }
+  var e=(r&&r.error)||"",m;
+  res.e=e||("cod"+cod);
+  if(cod===0)m="Este navegador tampoco pudo llegar al servicio de menús. Revise que tenga datos o wifi y vuelva a intentarlo desde la app.";
+  else if(e==="ocupado")m="El enlace "+esc(d.s)+" ya lo usa otro negocio. Vuelva a la app y pruebe con otro nombre de enlace.";
+  else if(e==="activacion")m="El servicio no reconoce la activación de la app. Escriba a soporte por WhatsApp 5437 8958.";
+  else if(e==="nombre_menu")m="El nombre del negocio no coincide con el de la activación. Escriba a soporte por WhatsApp 5437 8958.";
+  else if(e==="reservado"||e==="nombre")m="Ese nombre de enlace no se puede usar. Vuelva a la app y pruebe otro.";
+  else m="El servicio no respondió bien (código "+cod+"). Pruebe más tarde.";
+  c.innerHTML='<h1 class="mal">No se publicó</h1><p>'+m+'</p>'+(det?'<p class="det">Detalle: '+esc(det)+'</p>':'')+botonesVolver(res,"Volver a Elelé Pedidos");
+}
+function enviar(reintento){
+  fetch(API+encodeURIComponent(d.s),{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",referrerPolicy:"no-referrer",
+    body:JSON.stringify({menu:d.m,tel:d.t,neg:d.n,cod:d.c||"",token:d.k||""})})
+  .then(function(x){return x.text().then(function(t){var r={};try{r=JSON.parse(t)}catch(e){}
+    if(x.status===429&&!reintento){c.innerHTML='<h1>Publicando...</h1><p>El servicio pide esperar unos segundos. Sigue solo, no cierre esta página.</p>';setTimeout(function(){enviar(true)},21000);return}
+    pintar(x.status,r)})})
+  .catch(function(e){pintar(0,null,String(e&&e.message||e))});
+}
+if(!d||!d.s||!d.m){
+  c.innerHTML='<h1>Nada que publicar</h1><p>Esta página la abre Elelé Pedidos para publicar el menú. Ábrala desde la app: Productos &gt; Publicar menú en internet.</p>';
+}else{
+  c.innerHTML='<h1>Publicando el menú de '+esc(d.n||"")+'...</h1><p>Un momento.</p>';
+  enviar(false);
+}
+</script>
+</body>
+</html>
